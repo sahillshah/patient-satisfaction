@@ -72,6 +72,7 @@ footer{color:#64748b;font-size:12px;padding:10px 0}
 </header>
 <div class="content">
 <div class="notice">DEMO PROTOTYPE — Uses sample data and browser storage only. No real SMS or hospital connection.</div>
+<div id="storageWarning" role="alert" hidden></div>
 <div id="page"></div>
 <footer>CareFlow PX · Educational demonstration · Do not enter real patient medical information.</footer>
 </div>
@@ -92,7 +93,18 @@ try{state=JSON.parse(localStorage.getItem(KEY))||structuredClone(initial)}
 catch(e){state=JSON.parse(JSON.stringify(initial))}
 let current="Live Operations";
 const $=id=>document.getElementById(id);
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function save(){
+ const warning=$("storageWarning");
+ try{
+  localStorage.setItem(KEY,JSON.stringify(state));
+  warning.hidden=true;
+  return true
+ }catch(e){
+  warning.textContent="Changes are only in memory. Browser storage failed. Reloading may lose your changes.";
+  warning.hidden=false;
+  return false
+ }
+}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(s){if(state.settings.notifications)alert(s)}
 function badge(s){
@@ -163,7 +175,7 @@ function settingsPage(){
  `<section class="card">
  <div class="setting"><span><strong>Automatic waiting timer</strong><br><small>Increase wait times during demo</small></span><input type="checkbox" ${state.settings.timer?"checked":""} onchange="setSetting('timer',this.checked)"></div>
  <div class="setting"><span><strong>In-app notifications</strong><br><small>Show confirmation messages</small></span><input type="checkbox" ${state.settings.notifications?"checked":""} onchange="setSetting('notifications',this.checked)"></div>
- <div class="row"><button class="action" onclick="save();toast('Settings saved')">Save Settings</button><button class="action danger" onclick="resetDemo()">Reset Demo Data</button></div></section>`
+ <div class="row"><button class="action" onclick="if(save())toast('Settings saved')">Save Settings</button><button class="action danger" onclick="resetDemo()">Reset Demo Data</button></div></section>`
 }
 function avgWait(){return state.patients.length?Math.round(state.patients.reduce((s,p)=>s+p.wait,0)/state.patients.length):0}
 function render(){
@@ -209,7 +221,7 @@ function cancelAppointment(id){
 }
 function addFeedback(e){
  e.preventDefault();state.feedback.unshift({id:Date.now()+"",type:$("ftype").value,topic:$("ftopic").value,rating:Number($("frating").value),priority:$("fpriority").value,note:$("fnote").value.trim(),status:"New"});
- save();render();toast("Feedback saved locally.")
+ const saved=save();render();if(saved)toast("Feedback saved locally.")
 }
 function advanceFeedback(id){
  const f=state.feedback.find(x=>x.id===id);if(!f)return;
