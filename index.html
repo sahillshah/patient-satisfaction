@@ -112,7 +112,7 @@ function livePage(){
  `<div class="grid">
  <div class="card"><div class="muted">Patients in queue</div><div class="metric">${state.patients.length}</div></div>
  <div class="card"><div class="muted">Simulated updates</div><div class="metric">${state.patients.filter(p=>p.updated).length}</div></div>
- <div class="card"><div class="muted">Average wait</div><div class="metric">${avgWait()} min</div></div>
+ <div class="card"><div class="muted">Average wait</div><div class="metric" id="avgWait">${avgWait()} min</div></div>
  <div class="card"><div class="muted">Feedback entries</div><div class="metric">${state.feedback.length}</div></div></div>
  <section class="card"><h2>Patient Check-in</h2>
  <form onsubmit="addPatient(event)" class="row">
@@ -231,7 +231,11 @@ setInterval(()=>{
  $("clock").textContent=new Date().toLocaleString();
  if(state.settings.timer){
   state.patients.forEach(p=>{if(!p.updated){p.wait++;if(p.wait>=25)p.status="Delayed";else if(p.wait>=15)p.status="Waiting"}});
-  save();if(current==="Live Operations"||current==="Performance Metrics")render()
+  save();
+  if(current==="Live Operations"){
+   $("avgWait").textContent=avgWait()+" min";
+   filterLive()
+  }else if(current==="Performance Metrics")render()
  }
 },60000);
 $("clock").textContent=new Date().toLocaleString();
