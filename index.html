@@ -182,7 +182,10 @@ $("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page
 function addPatient(e){
  e.preventDefault();const name=$("pname").value.trim();
  const dept=$("pdept").value;if(!name)return;
- state.patients.unshift({id:"P-"+Math.floor(10000+Math.random()*89999),name,dept,wait:0,status:"On Time",updated:false});
+ const used=new Set(state.patients.map(p=>p.id));
+ let number=10000+Math.floor(Math.random()*90000);
+ while(used.has("P-"+number)) number++;
+ state.patients.unshift({id:"P-"+number,name,dept,wait:0,status:"On Time",updated:false});
  save();render();toast("Demo patient checked in.")
 }
 function sendUpdate(id){
