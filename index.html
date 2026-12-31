@@ -161,8 +161,8 @@ function feedbackPage(){
 function settingsPage(){
  return shell("System Settings","Settings apply to this browser demo only.")+
  `<section class="card">
- <div class="setting"><span><strong>Automatic waiting timer</strong><br><small>Increase wait times during demo</small></span><input type="checkbox" ${state.settings.timer?"checked":""} onchange="setSetting('timer',this.checked)"></div>
- <div class="setting"><span><strong>In-app notifications</strong><br><small>Show confirmation messages</small></span><input type="checkbox" ${state.settings.notifications?"checked":""} onchange="setSetting('notifications',this.checked)"></div>
+ <div class="setting"><span><strong>Automatic waiting timer</strong><br><small>Increase wait times during demo</small></span><input type="checkbox" aria-label="Automatic waiting timer" ${state.settings.timer?"checked":""} onchange="setSetting('timer',this.checked)"></div>
+ <div class="setting"><span><strong>In-app notifications</strong><br><small>Show confirmation messages</small></span><input type="checkbox" aria-label="In-app notifications" ${state.settings.notifications?"checked":""} onchange="setSetting('notifications',this.checked)"></div>
  <div class="row"><button class="action" onclick="save();toast('Settings saved')">Save Settings</button><button class="action danger" onclick="resetDemo()">Reset Demo Data</button></div></section>`
 }
 function avgWait(){return state.patients.length?Math.round(state.patients.reduce((s,p)=>s+p.wait,0)/state.patients.length):0}
