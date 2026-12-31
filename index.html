@@ -197,8 +197,19 @@ function filterDirectory(){
  const q=$("dirSearch").value.toLowerCase();
  $("dirTable").innerHTML=patientTable(state.patients.filter(p=>(p.name+" "+p.id+" "+p.dept).toLowerCase().includes(q)))
 }
+function requiredText(id){
+ const field=$(id);
+ const value=field.value.trim();
+ if(!value){
+  field.setCustomValidity("Enter more than spaces.");
+  field.reportValidity();
+  field.setCustomValidity("");
+ }
+ return value
+}
 function addAppointment(e){
- e.preventDefault();state.appointments.push({id:Date.now()+"",name:$("aname").value.trim(),dept:$("adept").value,date:$("adate").value,time:$("atime").value,status:"Scheduled"});
+ e.preventDefault();const name=requiredText("aname");if(!name)return;
+ state.appointments.push({id:Date.now()+"",name,dept:$("adept").value,date:$("adate").value,time:$("atime").value,status:"Scheduled"});
  save();render();toast("Demo appointment added.")
 }
 function toggleAppointment(id){
@@ -208,7 +219,8 @@ function cancelAppointment(id){
  state.appointments=state.appointments.filter(x=>x.id!==id);save();render();toast("Appointment removed.")
 }
 function addFeedback(e){
- e.preventDefault();state.feedback.unshift({id:Date.now()+"",type:$("ftype").value,topic:$("ftopic").value,rating:Number($("frating").value),priority:$("fpriority").value,note:$("fnote").value.trim(),status:"New"});
+ e.preventDefault();const note=requiredText("fnote");if(!note)return;
+ state.feedback.unshift({id:Date.now()+"",type:$("ftype").value,topic:$("ftopic").value,rating:Number($("frating").value),priority:$("fpriority").value,note,status:"New"});
  save();render();toast("Feedback saved locally.")
 }
 function advanceFeedback(id){
